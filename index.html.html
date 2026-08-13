@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Tiến độ Trainer - Miền Trung OPPO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#016C38;
+    --green-dark:#0B5E36;
+    --green-pale:#E7F3EC;
+    --white:#FFFFFF;
+    --bg:#F4F6F5;
+    --line:#DDE5E1;
+    --text:#16211C;
+    --muted:#65756D;
+    --amber:#C77E1D;
+    --amber-bg:#FBF1E1;
+    --red:#B23A32;
+    --red-bg:#FBEAE8;
+    --green-ok:#0B5E36;
+    --green-ok-bg:#E7F3EC;
+    --cap:9pt;
+    --body:13pt;
+    --title:15pt;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Montserrat',sans-serif;font-size:var(--body);}
+  .app{max-width:1180px;margin:0 auto;padding:20px 20px 60px;}
+
+  /* Header */
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--green-dark);
+    color:#fff;border-radius:var(--radius);
+    padding:18px 22px;margin-bottom:16px;
+    flex-wrap:wrap;gap:12px;
+  }
+  header.top .brand{display:flex;align-items:center;gap:12px;}
+  header.top .brand .dot{width:10px;height:10px;border-radius:50%;background:#7CD9A8;}
+  header.top h1{font-size:var(--title);font-weight:700;margin:0;letter-spacing:.2px;}
+  header.top .sub{font-size:var(--cap);opacity:.85;margin-top:2px;}
+  header.top .controls{display:flex;align-items:center;gap:10px;}
+  header.top select, header.top input[type=month]{
+    font-family:inherit;font-size:var(--cap);border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.08);color:#fff;border-radius:6px;padding:6px 10px;
+  }
+  header.top .sync{font-size:var(--cap);opacity:.75;}
+
+  /* Tabs */
+  nav.tabs{display:flex;gap:4px;background:var(--white);border-radius:var(--radius);padding:4px;margin-bottom:18px;border:1px solid var(--line);}
+  nav.tabs button{
+    flex:1;padding:10px 8px;border:none;background:transparent;border-radius:8px;
+    font-family:inherit;font-size:var(--body);font-weight:600;color:var(--muted);cursor:pointer;
+    transition:.15s;
+  }
+  nav.tabs button.active{background:var(--green);color:#fff;}
+  nav.tabs button:hover:not(.active){background:var(--green-pale);color:var(--green-dark);}
+
+  section{display:none;}
+  section.active{display:block;}
+
+  h2.section-title{font-size:var(--title);font-weight:700;margin:0 0 4px;color:var(--green-dark);}
+  p.section-desc{font-size:var(--cap);color:var(--muted);margin:0 0 16px;}
+
+  /* Overview grid */
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+  .kpi-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;}
+  .kpi-card .label{font-size:var(--cap);color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+  .kpi-card .value{font-size:22px;font-weight:800;color:var(--green-dark);margin-top:4px;}
+  .kpi-card .frac{font-size:var(--cap);color:var(--muted);margin-top:2px;}
+
+  .region-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;}
+  .region-card .region-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .region-card .region-head h3{font-size:var(--body);font-weight:700;margin:0;color:var(--text);}
+  .region-card .region-head .count{font-size:var(--cap);color:var(--muted);}
+  .metric-row{display:grid;grid-template-columns:190px 1fr 70px;align-items:center;gap:10px;padding:6px 0;}
+  .metric-row .m-name{font-size:var(--cap);font-weight:600;color:var(--text);}
+  .bar-bg{background:#EDF1EF;border-radius:6px;height:10px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:6px;}
+  .m-pct{font-size:var(--cap);font-weight:700;text-align:right;}
+
+  .status-ok{color:var(--green-ok);} .status-warn{color:var(--amber);} .status-bad{color:var(--red);}
+  .bar-ok{background:var(--green);} .bar-warn{background:var(--amber);} .bar-bad{background:var(--red);}
+
+  /* Table */
+  table{width:100%;border-collapse:collapse;background:var(--white);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);}
+  thead th{background:var(--green-pale);color:var(--green-dark);font-size:var(--cap);font-weight:700;text-align:left;padding:10px 12px;text-transform:uppercase;letter-spacing:.3px;}
+  tbody td{padding:10px 12px;font-size:var(--cap);border-top:1px solid var(--line);}
+  tbody tr:hover{background:#FAFBFA;}
+  .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-weight:700;font-size:var(--cap);}
+  .pill-ok{background:var(--green-ok-bg);color:var(--green-ok);}
+  .pill-warn{background:var(--amber-bg);color:var(--amber);}
+  .pill-bad{background:var(--red-bg);color:var(--red);}
+
+  .filters{display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap;}
+  .filters select{font-family:inherit;font-size:var(--cap);padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;}
+
+  /* Forms */
+  .form-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:18px;max-width:640px;}
+  .form-row{margin-bottom:14px;}
+  .form-row label{display:block;font-size:var(--cap);font-weight:600;color:var(--muted);margin-bottom:5px;}
+  .form-row select,.form-row input{width:100%;font-family:inherit;font-size:var(--body);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;}
+  .metric-input-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:8px;}
+  fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:14px;}
+  fieldset legend{font-size:var(--cap);font-weight:700;color:var(--green-dark);padding:0 4px;}
+  button.primary{
+    background:var(--green);color:#fff;border:none;border-radius:8px;
+    padding:10px 20px;font-family:inherit;font-weight:700;font-size:var(--body);cursor:pointer;
+  }
+  button.primary:hover{background:var(--green-dark);}
+  button.secondary{
+    background:#fff;color:var(--green-dark);border:1px solid var(--green);border-radius:8px;
+    padding:8px 16px;font-family:inherit;font-weight:700;font-size:var(--cap);cursor:pointer;
+  }
+  button.danger{background:#fff;color:var(--red);border:1px solid var(--red);border-radius:6px;padding:5px 10px;font-size:var(--cap);font-weight:700;cursor:pointer;}
+  .save-msg{font-size:var(--cap);color:var(--green-ok);margin-top:8px;font-weight:600;}
+
+  /* Config */
+  .cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .cfg-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;}
+  .cfg-card h3{font-size:var(--body);margin:0 0 10px;color:var(--green-dark);}
+  .cfg-list-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:var(--cap);}
+  .cfg-list-item:last-child{border-bottom:none;}
+  .inline-add{display:flex;gap:8px;margin-top:10px;}
+  .inline-add input,.inline-add select{flex:1;font-family:inherit;font-size:var(--cap);padding:7px 9px;border:1px solid var(--line);border-radius:6px;}
+  .empty{font-size:var(--cap);color:var(--muted);padding:14px 0;text-align:center;}
+  .loading{font-size:var(--cap);color:var(--muted);padding:20px;text-align:center;}
+
+  /* Insight tab */
+  .subnav{display:flex;gap:6px;margin-bottom:16px;}
+  .subnav button{
+    padding:7px 14px;border:1px solid var(--line);background:#fff;border-radius:20px;
+    font-family:inherit;font-size:var(--cap);font-weight:700;color:var(--muted);cursor:pointer;
+  }
+  .subnav button.active{background:var(--green-dark);color:#fff;border-color:var(--green-dark);}
+  .insight-panel{display:none;}
+  .insight-panel.active{display:block;}
+
+  .brand-badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:var(--cap);font-weight:700;}
+  .brand-OPPO{background:var(--green-ok-bg);color:var(--green-ok);}
+  .brand-Samsung{background:#E6EEFB;color:#1D4E96;}
+  .brand-Xiaomi{background:#FDECEC;color:#D24B3F;}
+  .brand-Vivo{background:#EFE7FB;color:#5B3AA8;}
+  .brand-Realme{background:#FBF1DE;color:#B8781A;}
+  .brand-Honor{background:#E7F6F6;color:#1E7B7B;}
+
+  .status-badge{padding:2px 9px;border-radius:12px;font-size:var(--cap);font-weight:700;}
+  .st-dangl{background:var(--green-ok-bg);color:var(--green-ok);}
+  .st-thaisan{background:var(--amber-bg);color:var(--amber);}
+  .st-tamoff{background:var(--red-bg);color:var(--red);}
+  .st-ctv{background:#EEE9F7;color:#5B3AA8;}
+
+  .stars{color:#E0A400;font-weight:700;letter-spacing:1px;}
+
+  .pg-form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px;}
+  .pg-form-grid .form-row{margin-bottom:0;}
+  .pg-form-actions{display:flex;gap:10px;align-items:center;}
+
+  .brand-stats-table td.num{font-weight:700;}
+  .brand-bar-wrap{display:flex;align-items:center;gap:8px;}
+  .brand-bar-wrap .bar-bg{flex:1;}
+
+  .swot-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .swot-card{background:var(--white);border-radius:var(--radius);padding:14px 16px;border-left:5px solid;}
+  .swot-card h4{margin:0 0 8px;font-size:var(--body);}
+  .swot-card textarea{
+    width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;
+    font-family:inherit;font-size:var(--cap);padding:10px;resize:vertical;color:var(--text);
+  }
+  .swot-s{border-color:var(--green);} .swot-s h4{color:var(--green-dark);}
+  .swot-w{border-color:var(--red);} .swot-w h4{color:var(--red);}
+  .swot-o{border-color:#2F6FB0;} .swot-o h4{color:#2F6FB0;}
+  .swot-t{border-color:var(--amber);} .swot-t h4{color:var(--amber);}
+  .swot-save-row{display:flex;align-items:center;gap:12px;margin-top:12px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>Dashboard Tiến độ Trainer — Miền Trung</h1>
+        <div class="sub">OPPO Việt Nam · Training Team</div>
+      </div>
+    </div>
+    <div class="controls">
+      <input type="month" id="monthPicker">
+      <span class="sync" id="syncInfo">Đang tải...</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="overview" class="active">Tổng quan</button>
+    <button data-tab="trainers">Theo Trainer</button>
+    <button data-tab="update">Cập nhật số liệu</button>
+    <button data-tab="config">Cấu hình</button>
+    <button data-tab="insight">Insight</button>
+  </nav>
+
+  <section id="tab-overview" class="active">
+    <h2 class="section-title">Tổng quan theo khu vực</h2>
+    <p class="section-desc">Tỉ lệ hoàn thành 4 chỉ số, tổng hợp theo khu vực và toàn Miền Trung.</p>
+    <div id="kpiRow" class="kpi-row"></div>
+    <div id="regionCards"></div>
+  </section>
+
+  <section id="tab-trainers">
+    <h2 class="section-title">Chi tiết theo Trainer</h2>
+    <p class="section-desc">Theo dõi tiến độ từng Trainer trên 4 chỉ số.</p>
+    <div class="filters">
+      <select id="filterRegion"><option value="">Tất cả khu vực</option></select>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Trainer</th><th>Khu vực</th>
+          <th>PGs mới</th><th>PGs 0*1*</th><th>FTF Đối tác</th><th>Truyền thông</th>
+          <th>Cập nhật</th>
+        </tr>
+      </thead>
+      <tbody id="trainerTableBody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-update">
+    <h2 class="section-title">Cập nhật số liệu</h2>
+    <p class="section-desc">Chọn Trainer và nhập số liệu Target / Thực tế cho tháng đang chọn. Dữ liệu lưu ngay khi bấm Lưu.</p>
+    <div class="form-card">
+      <div class="form-row">
+        <label>Trainer</label>
+        <select id="updTrainer"></select>
+      </div>
+
+      <fieldset>
+        <legend>1. Coaching PGs mới</legend>
+        <div class="metric-input-grid">
+          <div class="form-row"><label>Số PGs mới tuyển (Target)</label><input type="number" min="0" id="pgMoiTarget"></div>
+          <div class="form-row"><label>Số đã Coaching + Khảo sát</label><input type="number" min="0" id="pgMoiActual"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>2. Coaching PGs 0*/1*</legend>
+        <div class="metric-input-grid">
+          <div class="form-row"><label>Target số PGs 0*/1*</label><input type="number" min="0" id="pg01Target"></div>
+          <div class="form-row"><label>Số đã Coaching + Khảo sát</label><input type="number" min="0" id="pg01Actual"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>3. Training FTF đối tác</legend>
+        <div class="metric-input-grid">
+          <div class="form-row"><label>Target số buổi/đối tác</label><input type="number" min="0" id="ftfTarget"></div>
+          <div class="form-row"><label>Số đã triển khai</label><input type="number" min="0" id="ftfActual"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>4. Truyền thông</legend>
+        <div class="metric-input-grid">
+          <div class="form-row"><label>Target số hoạt động</label><input type="number" min="0" id="ttTarget"></div>
+          <div class="form-row"><label>Số đã triển khai</label><input type="number" min="0" id="ttActual"></div>
+        </div>
+      </fieldset>
+
+      <button class="primary" id="saveRecordBtn">Lưu số liệu</button>
+      <div class="save-msg" id="saveMsg" style="display:none;"></div>
+    </div>
+  </section>
+
+  <section id="tab-config">
+    <h2 class="section-title">Cấu hình Khu vực &amp; Trainer</h2>
+    <p class="section-desc">Thiết lập danh sách khu vực và 13 Trainer trước khi nhập số liệu. Dữ liệu dùng chung cho cả team.</p>
+    <div class="cfg-grid">
+      <div class="cfg-card">
+        <h3>Khu vực</h3>
+        <div id="regionList"></div>
+        <div class="inline-add">
+          <input type="text" id="newRegionName" placeholder="Tên khu vực mới">
+          <button class="secondary" id="addRegionBtn">+ Thêm</button>
+        </div>
+      </div>
+      <div class="cfg-card">
+        <h3>Trainer</h3>
+        <div id="trainerList"></div>
+        <div class="inline-add">
+          <input type="text" id="newTrainerName" placeholder="Tên Trainer mới">
+          <select id="newTrainerRegion"></select>
+          <button class="secondary" id="addTrainerBtn">+ Thêm</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-insight">
+    <h2 class="section-title">Insight nhân sự PGs</h2>
+    <p class="section-desc">Thông tin nhân sự PGs OPPO, so sánh với các hãng, và phân tích SWOT.</p>
+
+    <div class="subnav">
+      <button data-sub="pg-oppo" class="active">1. Nhân sự PGs OPPO</button>
+      <button data-sub="pg-brands">2. So sánh các hãng</button>
+      <button data-sub="pg-swot">3. SWOT nhân sự OPPO</button>
+    </div>
+
+    <!-- 1. NHÂN SỰ OPPO + FORM THÊM/SỬA (dùng chung cho mọi hãng) -->
+    <div id="sub-pg-oppo" class="insight-panel active">
+      <div class="form-card" style="max-width:none;margin-bottom:18px;">
+        <div class="pg-form-grid">
+          <div class="form-row"><label>Mã PG (Code)</label><input type="text" id="pgCode"></div>
+          <div class="form-row"><label>Họ và Tên</label><input type="text" id="pgName"></div>
+          <div class="form-row"><label>Hãng</label>
+            <select id="pgBrand">
+              <option>OPPO</option><option>Samsung</option><option>Xiaomi</option>
+              <option>Vivo</option><option>Realme</option><option>Honor</option>
+            </select>
+          </div>
+          <div class="form-row"><label>Thâm niên (tháng)</label><input type="number" min="0" id="pgSeniority"></div>
+          <div class="form-row"><label>Điểm sao (1–5)</label>
+            <select id="pgStar"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select>
+          </div>
+          <div class="form-row"><label>Kênh</label><input type="text" id="pgChannel" placeholder="VD: Key shop, Online..."></div>
+          <div class="form-row"><label>Shop</label><input type="text" id="pgShop"></div>
+          <div class="form-row"><label>Trạng thái</label>
+            <select id="pgStatus">
+              <option value="Đang làm">Đang làm</option>
+              <option value="Thai sản">Thai sản</option>
+              <option value="Tạm off">Tạm off</option>
+              <option value="CTV">CTV</option>
+            </select>
+          </div>
+        </div>
+        <div class="pg-form-actions">
+          <button class="primary" id="savePgBtn">Thêm nhân sự</button>
+          <button class="secondary" id="cancelEditPgBtn" style="display:none;">Hủy sửa</button>
+          <span class="save-msg" id="pgSaveMsg" style="display:none;"></span>
+        </div>
+        <p class="section-desc" style="margin-top:10px;">Ghi chú: bạn có thể chọn hãng bất kỳ ở đây để nhập luôn dữ liệu đối thủ, phục vụ mục "So sánh các hãng" bên dưới.</p>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th><th>Họ và Tên</th><th>Thâm niên</th><th>Điểm sao</th>
+            <th>Kênh</th><th>Shop</th><th>Trạng thái</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="pgOppoTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 2. SO SÁNH CÁC HÃNG -->
+    <div id="sub-pg-brands" class="insight-panel">
+      <div class="kpi-row" id="brandKpiRow" style="grid-template-columns:repeat(6,1fr);"></div>
+      <table class="brand-stats-table">
+        <thead>
+          <tr>
+            <th>Hãng</th><th>Tổng PGs</th><th>Đang làm</th><th>Thai sản</th><th>Tạm off</th><th>CTV</th>
+            <th>Điểm sao TB</th><th>Thâm niên TB (tháng)</th>
+          </tr>
+        </thead>
+        <tbody id="brandStatsBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 3. SWOT -->
+    <div id="sub-pg-swot" class="insight-panel">
+      <div class="swot-grid">
+        <div class="swot-card swot-s">
+          <h4>Điểm mạnh (Strengths)</h4>
+          <textarea id="swotS"></textarea>
+        </div>
+        <div class="swot-card swot-w">
+          <h4>Điểm yếu (Weaknesses)</h4>
+          <textarea id="swotW"></textarea>
+        </div>
+        <div class="swot-card swot-o">
+          <h4>Cơ hội (Opportunities)</h4>
+          <textarea id="swotO"></textarea>
+        </div>
+        <div class="swot-card swot-t">
+          <h4>Thách thức (Threats)</h4>
+          <textarea id="swotT"></textarea>
+        </div>
+      </div>
+      <div class="swot-save-row">
+        <button class="primary" id="saveSwotBtn">Lưu SWOT</button>
+        <span class="save-msg" id="swotSaveMsg" style="display:none;"></span>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+let config = { regions: [], trainers: [] };
+let records = {}; // { trainerId: {...} }
+let currentMonth = null;
+
+const BRANDS = ['OPPO','Samsung','Xiaomi','Vivo','Realme','Honor'];
+const STATUS_CLASS = { 'Đang làm':'st-dangl', 'Thai sản':'st-thaisan', 'Tạm off':'st-tamoff', 'CTV':'st-ctv' };
+let pgs = [];        // [{id, code, name, brand, seniority, star, channel, shop, status}]
+let editingPgId = null;
+let swot = { s:'', w:'', o:'', t:'' };
+
+const SWOT_DEFAULTS = {
+  s: '- Đội ngũ PG phủ rộng kênh bán lẻ, được đào tạo bài bản qua hệ thống Trainer khu vực.\n- Chính sách thâm niên & lộ trình phát triển rõ giúp giữ chân nhân sự lâu năm.\n- Hệ thống điểm sao giúp nhận diện nhân sự chất lượng cao để nhân rộng best practice.',
+  w: '- Tỷ lệ CTV/Tạm off cao ở một số khu vực → thiếu ổn định lực lượng tại điểm bán.\n- Thâm niên trung bình thấp → tốn chi phí đào tạo lại, ảnh hưởng tốc độ ra doanh số.\n- Thiếu dữ liệu chuẩn hóa để so sánh hiệu suất giữa các shop/kênh.',
+  o: '- Dùng dữ liệu điểm sao để cá nhân hóa chương trình đào tạo theo nhóm năng lực.\n- Xây lộ trình CTV → chính thức để giảm turnover.\n- Benchmark với Samsung, Xiaomi, Vivo, Realme, Honor để tối ưu phân bổ nhân sự tại shop trọng điểm.',
+  t: '- Cạnh tranh nhân sự PG giữa các hãng tại cùng kênh/shop, nhất là hãng có thu nhập tốt hơn.\n- Biến động thai sản/nghỉ việc gây gián đoạn coaching PGs mới.\n- Áp lực doanh số ngắn hạn có thể ảnh hưởng chất lượng đào tạo dài hạn.'
+};
+
+const METRIC_DEFS = [
+  { key:'pgMoi', label:'PGs mới' },
+  { key:'pg01',  label:'PGs 0*/1*' },
+  { key:'ftf',   label:'FTF Đối tác' },
+  { key:'tt',    label:'Truyền thông' },
+];
+
+function pad(n){return String(n).padStart(2,'0');}
+function defaultMonth(){
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+}
+function monthLabel(m){
+  const [y,mo]=m.split('-');
+  return `Tháng ${mo}/${y}`;
+}
+function uid(prefix){return prefix+'_'+Math.random().toString(36).slice(2,9);}
+
+function pct(actual, target){
+  if(!target || target<=0) return null;
+  return Math.round((actual/target)*1000)/10;
+}
+function statusClass(p){
+  if(p===null) return {bar:'bar-warn', pill:'pill-warn', status:'status-warn', text:'Chưa có target'};
+  if(p>=100) return {bar:'bar-ok', pill:'pill-ok', status:'status-ok', text:p+'%'};
+  if(p>=70) return {bar:'bar-warn', pill:'pill-warn', status:'status-warn', text:p+'%'};
+  return {bar:'bar-bad', pill:'pill-bad', status:'status-bad', text:p+'%'};
+}
+function emptyMetrics(){
+  const o={};
+  METRIC_DEFS.forEach(m=>{o[m.key+'Target']=0;o[m.key+'Actual']=0;});
+  o.updatedAt=null;
+  return o;
+}
+
+async function storageGet(key){
+  try{
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+async function storageSet(key, value){
+  try{
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  }catch(e){ console.error('storage set failed', e); return false; }
+}
+
+async function loadConfig(){
+  const c = await storageGet('config');
+  config = c || { regions: [], trainers: [] };
+}
+async function saveConfig(){
+  await storageSet('config', config);
+}
+async function loadRecords(month){
+  const r = await storageGet('records:'+month);
+  records = r || {};
+}
+async function loadPgs(){
+  const r = await storageGet('pgs');
+  pgs = r || [];
+}
+async function savePgs(){
+  await storageSet('pgs', pgs);
+}
+async function loadSwot(){
+  const r = await storageGet('swot');
+  swot = r || { ...SWOT_DEFAULTS };
+  // nếu chưa có nội dung, gợi ý mặc định
+  if(!swot.s && !swot.w && !swot.o && !swot.t){ swot = { ...SWOT_DEFAULTS }; }
+}
+async function saveSwotData(){
+  await storageSet('swot', swot);
+}
+async function saveRecords(month){
+  await storageSet('records:'+month, records);
+}
+
+function trainerRecord(trainerId){
+  if(!records[trainerId]) records[trainerId]=emptyMetrics();
+  return records[trainerId];
+}
+
+/* ---------- RENDER: OVERVIEW ---------- */
+function renderOverview(){
+  const kpiRow = document.getElementById('kpiRow');
+  const regionCards = document.getElementById('regionCards');
+  kpiRow.innerHTML='';
+  regionCards.innerHTML='';
+
+  if(config.trainers.length===0){
+    regionCards.innerHTML = '<div class="empty">Chưa có dữ liệu. Vào tab "Cấu hình" để thêm khu vực và Trainer.</div>';
+    return;
+  }
+
+  // Overall totals
+  const overallTotals = {};
+  METRIC_DEFS.forEach(m=>overallTotals[m.key]={target:0,actual:0});
+  config.trainers.forEach(t=>{
+    const rec = trainerRecord(t.id);
+    METRIC_DEFS.forEach(m=>{
+      overallTotals[m.key].target += Number(rec[m.key+'Target']||0);
+      overallTotals[m.key].actual += Number(rec[m.key+'Actual']||0);
+    });
+  });
+  METRIC_DEFS.forEach(m=>{
+    const t = overallTotals[m.key];
+    const p = pct(t.actual, t.target);
+    const st = statusClass(p);
+    const card = document.createElement('div');
+    card.className='kpi-card';
+    card.innerHTML = `
+      <div class="label">${m.label}</div>
+      <div class="value ${st.status}">${p===null?'—':p+'%'}</div>
+      <div class="frac">${t.actual} / ${t.target}</div>
+    `;
+    kpiRow.appendChild(card);
+  });
+
+  // Per-region
+  const regions = config.regions.length ? config.regions : ['(Chưa gán khu vực)'];
+  regions.forEach(region=>{
+    const trainersInRegion = config.trainers.filter(t=>t.region===region);
+    if(trainersInRegion.length===0 && config.regions.length) return;
+    const totals = {};
+    METRIC_DEFS.forEach(m=>totals[m.key]={target:0,actual:0});
+    trainersInRegion.forEach(t=>{
+      const rec = trainerRecord(t.id);
+      METRIC_DEFS.forEach(m=>{
+        totals[m.key].target += Number(rec[m.key+'Target']||0);
+        totals[m.key].actual += Number(rec[m.key+'Actual']||0);
+      });
+    });
+    const card = document.createElement('div');
+    card.className='region-card';
+    let rows='';
+    METRIC_DEFS.forEach(m=>{
+      const t = totals[m.key];
+      const p = pct(t.actual, t.target);
+      const st = statusClass(p);
+      const width = p===null?0:Math.min(p,100);
+      rows += `
+        <div class="metric-row">
+          <div class="m-name">${m.label}</div>
+          <div class="bar-bg"><div class="bar-fill ${st.bar}" style="width:${width}%"></div></div>
+          <div class="m-pct ${st.status}">${p===null?'—':p+'%'}</div>
+        </div>`;
+    });
+    card.innerHTML = `
+      <div class="region-head">
+        <h3>${region}</h3>
+        <div class="count">${trainersInRegion.length} Trainer</div>
+      </div>
+      ${rows}
+    `;
+    regionCards.appendChild(card);
+  });
+}
+
+/* ---------- RENDER: TRAINER TABLE ---------- */
+function renderTrainerTable(){
+  const body = document.getElementById('trainerTableBody');
+  const filterVal = document.getElementById('filterRegion').value;
+  body.innerHTML='';
+  if(config.trainers.length===0){
+    body.innerHTML = '<tr><td colspan="7" class="empty">Chưa có Trainer nào. Thêm ở tab Cấu hình.</td></tr>';
+    return;
+  }
+  const list = filterVal ? config.trainers.filter(t=>t.region===filterVal) : config.trainers;
+  if(list.length===0){
+    body.innerHTML = '<tr><td colspan="7" class="empty">Không có Trainer trong khu vực này.</td></tr>';
+    return;
+  }
+  list.forEach(t=>{
+    const rec = trainerRecord(t.id);
+    const cells = METRIC_DEFS.map(m=>{
+      const p = pct(rec[m.key+'Actual'], rec[m.key+'Target']);
+      const st = statusClass(p);
+      return `<td><span class="pill ${st.pill}">${p===null?'—':p+'%'}</span></td>`;
+    }).join('');
+    const updated = rec.updatedAt ? new Date(rec.updatedAt).toLocaleDateString('vi-VN') : '—';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><strong>${t.name}</strong></td><td>${t.region||'—'}</td>${cells}<td>${updated}</td>`;
+    body.appendChild(tr);
+  });
+}
+
+function renderRegionFilter(){
+  const sel = document.getElementById('filterRegion');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">Tất cả khu vực</option>' +
+    config.regions.map(r=>`<option value="${r}">${r}</option>`).join('');
+  sel.value = current;
+}
+
+/* ---------- RENDER: UPDATE FORM ---------- */
+function renderUpdateForm(){
+  const sel = document.getElementById('updTrainer');
+  const current = sel.value;
+  sel.innerHTML = config.trainers.map(t=>`<option value="${t.id}">${t.name} (${t.region||'—'})</option>`).join('');
+  if(config.trainers.length===0){
+    sel.innerHTML = '<option value="">Chưa có Trainer</option>';
+  }
+  if(current) sel.value = current;
+  loadFormForTrainer();
+}
+function loadFormForTrainer(){
+  const id = document.getElementById('updTrainer').value;
+  const rec = id ? trainerRecord(id) : emptyMetrics();
+  METRIC_DEFS.forEach(m=>{
+    document.getElementById(m.key+'Target').value = rec[m.key+'Target']||0;
+    document.getElementById(m.key+'Actual').value = rec[m.key+'Actual']||0;
+  });
+}
+
+/* ---------- RENDER: CONFIG ---------- */
+function renderConfig(){
+  const regionList = document.getElementById('regionList');
+  const trainerList = document.getElementById('trainerList');
+  const newTrainerRegion = document.getElementById('newTrainerRegion');
+
+  regionList.innerHTML = config.regions.length ? config.regions.map(r=>`
+    <div class="cfg-list-item">
+      <span>${r}</span>
+      <button class="danger" data-remove-region="${r}">Xóa</button>
+    </div>`).join('') : '<div class="empty">Chưa có khu vực</div>';
+
+  trainerList.innerHTML = config.trainers.length ? config.trainers.map(t=>`
+    <div class="cfg-list-item">
+      <span>${t.name} — <em>${t.region||'chưa gán'}</em></span>
+      <button class="danger" data-remove-trainer="${t.id}">Xóa</button>
+    </div>`).join('') : '<div class="empty">Chưa có Trainer</div>';
+
+  newTrainerRegion.innerHTML = config.regions.map(r=>`<option value="${r}">${r}</option>`).join('') || '<option value="">Chưa có khu vực</option>';
+
+  regionList.querySelectorAll('[data-remove-region]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const r = btn.getAttribute('data-remove-region');
+      config.regions = config.regions.filter(x=>x!==r);
+      await saveConfig();
+      renderAll();
+    });
+  });
+  trainerList.querySelectorAll('[data-remove-trainer]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const id = btn.getAttribute('data-remove-trainer');
+      config.trainers = config.trainers.filter(x=>x.id!==id);
+      await saveConfig();
+      renderAll();
+    });
+  });
+}
+
+/* ---------- RENDER: INSIGHT - PG OPPO TABLE ---------- */
+function starDisplay(n){
+  n = Number(n)||0;
+  return '★'.repeat(n) + '☆'.repeat(5-n);
+}
+function renderPgOppoTable(){
+  const body = document.getElementById('pgOppoTableBody');
+  const list = pgs.filter(p=>p.brand==='OPPO');
+  if(list.length===0){
+    body.innerHTML = '<tr><td colspan="8" class="empty">Chưa có dữ liệu nhân sự PGs OPPO.</td></tr>';
+    return;
+  }
+  body.innerHTML = list.map(p=>`
+    <tr>
+      <td>${p.code||'—'}</td>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.seniority||0} tháng</td>
+      <td class="stars">${starDisplay(p.star)}</td>
+      <td>${p.channel||'—'}</td>
+      <td>${p.shop||'—'}</td>
+      <td><span class="status-badge ${STATUS_CLASS[p.status]||''}">${p.status}</span></td>
+      <td>
+        <button class="secondary" data-edit-pg="${p.id}" style="margin-right:6px;">Sửa</button>
+        <button class="danger" data-remove-pg="${p.id}">Xóa</button>
+      </td>
+    </tr>
+  `).join('');
+
+  body.querySelectorAll('[data-edit-pg]').forEach(btn=>{
+    btn.addEventListener('click', ()=>startEditPg(btn.getAttribute('data-edit-pg')));
+  });
+  body.querySelectorAll('[data-remove-pg]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      pgs = pgs.filter(p=>p.id!==btn.getAttribute('data-remove-pg'));
+      await savePgs();
+      renderInsight();
+    });
+  });
+}
+
+function startEditPg(id){
+  const p = pgs.find(x=>x.id===id);
+  if(!p) return;
+  editingPgId = id;
+  document.getElementById('pgCode').value = p.code||'';
+  document.getElementById('pgName').value = p.name||'';
+  document.getElementById('pgBrand').value = p.brand||'OPPO';
+  document.getElementById('pgSeniority').value = p.seniority||0;
+  document.getElementById('pgStar').value = p.star||4;
+  document.getElementById('pgChannel').value = p.channel||'';
+  document.getElementById('pgShop').value = p.shop||'';
+  document.getElementById('pgStatus').value = p.status||'Đang làm';
+  document.getElementById('savePgBtn').textContent = 'Lưu chỉnh sửa';
+  document.getElementById('cancelEditPgBtn').style.display = 'inline-block';
+  document.querySelectorAll('.subnav button').forEach(b=>b.classList.remove('active'));
+  document.querySelector('[data-sub="pg-oppo"]').classList.add('active');
+  document.querySelectorAll('.insight-panel').forEach(p2=>p2.classList.remove('active'));
+  document.getElementById('sub-pg-oppo').classList.add('active');
+}
+function resetPgForm(){
+  editingPgId = null;
+  ['pgCode','pgName','pgSeniority','pgChannel','pgShop'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pgBrand').value='OPPO';
+  document.getElementById('pgStar').value='4';
+  document.getElementById('pgStatus').value='Đang làm';
+  document.getElementById('savePgBtn').textContent = 'Thêm nhân sự';
+  document.getElementById('cancelEditPgBtn').style.display = 'none';
+}
+
+/* ---------- RENDER: INSIGHT - BRAND COMPARISON ---------- */
+function renderBrandStats(){
+  const kpiRow = document.getElementById('brandKpiRow');
+  const body = document.getElementById('brandStatsBody');
+  kpiRow.innerHTML='';
+  body.innerHTML='';
+
+  BRANDS.forEach(brand=>{
+    const list = pgs.filter(p=>p.brand===brand);
+    const total = list.length;
+    const dangLam = list.filter(p=>p.status==='Đang làm').length;
+    const thaiSan = list.filter(p=>p.status==='Thai sản').length;
+    const tamOff  = list.filter(p=>p.status==='Tạm off').length;
+    const ctv     = list.filter(p=>p.status==='CTV').length;
+    const avgStar = total ? (list.reduce((s,p)=>s+Number(p.star||0),0)/total).toFixed(1) : '—';
+    const avgSeniority = total ? Math.round(list.reduce((s,p)=>s+Number(p.seniority||0),0)/total) : '—';
+
+    const kpi = document.createElement('div');
+    kpi.className='kpi-card';
+    kpi.innerHTML = `<div class="label"><span class="brand-badge brand-${brand}">${brand}</span></div>
+      <div class="value">${total}</div>
+      <div class="frac">PGs</div>`;
+    kpiRow.appendChild(kpi);
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="brand-badge brand-${brand}">${brand}</span></td>
+      <td class="num">${total}</td>
+      <td>${dangLam}</td><td>${thaiSan}</td><td>${tamOff}</td><td>${ctv}</td>
+      <td>${avgStar}</td><td>${avgSeniority}</td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+/* ---------- RENDER: INSIGHT - SWOT ---------- */
+function renderSwot(){
+  document.getElementById('swotS').value = swot.s||'';
+  document.getElementById('swotW').value = swot.w||'';
+  document.getElementById('swotO').value = swot.o||'';
+  document.getElementById('swotT').value = swot.t||'';
+}
+
+function renderInsight(){
+  renderPgOppoTable();
+  renderBrandStats();
+  renderSwot();
+}
+
+/* ---------- MASTER RENDER ---------- */
+function renderAll(){
+  renderOverview();
+  renderRegionFilter();
+  renderTrainerTable();
+  renderUpdateForm();
+  renderConfig();
+  renderInsight();
+  document.getElementById('syncInfo').textContent = 'Dữ liệu: ' + monthLabel(currentMonth) + ' · Đã đồng bộ';
+}
+
+/* ---------- EVENTS ---------- */
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+document.getElementById('filterRegion').addEventListener('change', renderTrainerTable);
+document.getElementById('updTrainer').addEventListener('change', loadFormForTrainer);
+
+document.getElementById('saveRecordBtn').addEventListener('click', async ()=>{
+  const id = document.getElementById('updTrainer').value;
+  if(!id){ return; }
+  const rec = trainerRecord(id);
+  METRIC_DEFS.forEach(m=>{
+    rec[m.key+'Target'] = Number(document.getElementById(m.key+'Target').value)||0;
+    rec[m.key+'Actual'] = Number(document.getElementById(m.key+'Actual').value)||0;
+  });
+  rec.updatedAt = new Date().toISOString();
+  records[id] = rec;
+  const ok = await saveRecords(currentMonth);
+  const msg = document.getElementById('saveMsg');
+  msg.style.display='block';
+  msg.textContent = ok ? 'Đã lưu số liệu thành công.' : 'Lưu thất bại, vui lòng thử lại.';
+  msg.style.color = ok ? '' : 'var(--red)';
+  renderAll();
+  setTimeout(()=>{msg.style.display='none';}, 3000);
+});
+
+document.getElementById('addRegionBtn').addEventListener('click', async ()=>{
+  const input = document.getElementById('newRegionName');
+  const name = input.value.trim();
+  if(!name) return;
+  if(!config.regions.includes(name)) config.regions.push(name);
+  input.value='';
+  await saveConfig();
+  renderAll();
+});
+
+document.getElementById('addTrainerBtn').addEventListener('click', async ()=>{
+  const nameInput = document.getElementById('newTrainerName');
+  const regionSel = document.getElementById('newTrainerRegion');
+  const name = nameInput.value.trim();
+  if(!name) return;
+  config.trainers.push({ id: uid('tr'), name, region: regionSel.value || '' });
+  nameInput.value='';
+  await saveConfig();
+  renderAll();
+});
+
+/* Subnav Insight */
+document.querySelectorAll('.subnav button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.subnav button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.insight-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('sub-'+btn.dataset.sub).classList.add('active');
+  });
+});
+
+/* PG form: thêm / sửa */
+document.getElementById('savePgBtn').addEventListener('click', async ()=>{
+  const name = document.getElementById('pgName').value.trim();
+  if(!name){ return; }
+  const data = {
+    code: document.getElementById('pgCode').value.trim(),
+    name,
+    brand: document.getElementById('pgBrand').value,
+    seniority: Number(document.getElementById('pgSeniority').value)||0,
+    star: Number(document.getElementById('pgStar').value)||0,
+    channel: document.getElementById('pgChannel').value.trim(),
+    shop: document.getElementById('pgShop').value.trim(),
+    status: document.getElementById('pgStatus').value,
+  };
+  if(editingPgId){
+    const idx = pgs.findIndex(p=>p.id===editingPgId);
+    if(idx>-1) pgs[idx] = { ...pgs[idx], ...data };
+  } else {
+    pgs.push({ id: uid('pg'), ...data });
+  }
+  await savePgs();
+  resetPgForm();
+  renderInsight();
+  const msg = document.getElementById('pgSaveMsg');
+  msg.style.display='block'; msg.textContent='Đã lưu.';
+  setTimeout(()=>{msg.style.display='none';}, 2000);
+});
+document.getElementById('cancelEditPgBtn').addEventListener('click', resetPgForm);
+
+/* SWOT */
+document.getElementById('saveSwotBtn').addEventListener('click', async ()=>{
+  swot = {
+    s: document.getElementById('swotS').value,
+    w: document.getElementById('swotW').value,
+    o: document.getElementById('swotO').value,
+    t: document.getElementById('swotT').value,
+  };
+  await saveSwotData();
+  const msg = document.getElementById('swotSaveMsg');
+  msg.style.display='block'; msg.textContent='Đã lưu SWOT.';
+  setTimeout(()=>{msg.style.display='none';}, 2000);
+});
+
+document.getElementById('monthPicker').addEventListener('change', async (e)=>{
+  currentMonth = e.target.value;
+  document.getElementById('syncInfo').textContent = 'Đang tải...';
+  await loadRecords(currentMonth);
+  renderAll();
+});
+
+/* ---------- INIT ---------- */
+async function init(){
+  currentMonth = defaultMonth();
+  document.getElementById('monthPicker').value = currentMonth;
+  await loadConfig();
+  await loadRecords(currentMonth);
+  await loadPgs();
+  await loadSwot();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
